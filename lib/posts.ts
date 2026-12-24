@@ -39,7 +39,7 @@ const toIso = (d: unknown) => (d ? new Date(d as string).toISOString() : null);
 function summary(row: any): PostSummary {
   return {
     id: row.id,
-    title: row.title,
+    title: (row.title || '').trim() || 'Untitled',
     slug: row.slug,
     category: row.category || 'General',
     excerpt: textExcerpt(row.content || ''),
@@ -53,7 +53,7 @@ function summary(row: any): PostSummary {
 export async function getPublishedPosts(): Promise<PostSummary[]> {
   const result = await pool.query(
     `SELECT id, title, slug, category, content, featured_image_url, published_at, created_at, views, likes
-     FROM posts WHERE status = 'published'
+     FROM posts WHERE status = 'published' AND slug <> ''
      ORDER BY COALESCE(published_at, created_at) DESC`
   );
   return result.rows.map(summary);
@@ -78,7 +78,7 @@ export async function getPublishedPost(slug: string): Promise<PostFull | null> {
 export async function getRelatedPosts(category: string, currentId: number): Promise<PostSummary[]> {
   const result = await pool.query(
     `SELECT id, title, slug, category, content, featured_image_url, published_at, created_at, views, likes
-     FROM posts WHERE status = 'published' AND category = $1 AND id <> $2
+     FROM posts WHERE status = 'published' AND slug <> '' AND category = $1 AND id <> $2
      ORDER BY COALESCE(published_at, created_at) DESC LIMIT 3`,
     [category, currentId]
   );

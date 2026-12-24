@@ -54,10 +54,10 @@ export default function AdminDashboard() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex justify-between items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Stories</h1>
-          <p className="text-gray-500">Write, edit and publish.</p>
+          <h1 className="headline text-walnut text-5xl">Stories</h1>
+          <p className="italic text-muted mt-1">Write, edit and publish.</p>
         </div>
-        <Link href="/admin/posts/new" className="flex items-center gap-2 bg-gray-900 text-white px-4 py-2 rounded-lg">
+        <Link href="/admin/posts/new" className="btn btn-primary">
           <LuPlus size={18} /> New story
         </Link>
       </div>
@@ -68,25 +68,25 @@ export default function AdminDashboard() {
           ["Drafts", posts.length - published],
           ["Total views", totalViews],
         ].map(([label, value]) => (
-          <div key={label} className="bg-white p-5 rounded-xl border">
-            <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold">{label}</p>
-            <p className="text-2xl font-bold mt-1">{loading ? "…" : value}</p>
+          <div key={label} className="border-t-2 border-walnut pt-3">
+            <p className="font-display text-4xl text-walnut">{loading ? "…" : value}</p>
+            <p className="italic text-muted">{label}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex gap-2 mb-4 text-sm">
+      <div className="flex gap-6 mb-4">
         {(["all", "published", "draft"] as const).map((f) => (
           <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f}
-            className={`px-3 py-1 rounded-full border ${filter === f ? "bg-gray-900 text-white" : "bg-white"}`}>
+            className={`kicker text-base pb-0.5 border-b-2 ${filter === f ? "border-tobacco text-walnut" : "border-transparent hover:text-walnut"}`}>
             {f === "all" ? "All" : f === "published" ? "Published" : "Drafts"}
           </button>
         ))}
       </div>
 
-      <div className="bg-white rounded-xl border overflow-x-auto">
+      <div className="bg-card border border-rule overflow-x-auto">
         <table className="w-full text-left">
-          <thead className="border-b text-sm text-gray-600">
+          <thead className="border-b border-rule text-sm text-muted">
             <tr>
               <th className="p-4 font-semibold">Title</th>
               <th className="p-4 font-semibold">Status</th>
@@ -96,30 +96,31 @@ export default function AdminDashboard() {
           </thead>
           <tbody>
             {shown.map((post) => (
-              <tr key={post.id} className="border-b last:border-0">
+              <tr key={post.id} className="border-b border-rule/60 last:border-0 hover:bg-paper/60">
                 <td className="p-4">
-                  <Link href={`/admin/posts/${post.id}`} className="font-medium hover:underline">{post.title}</Link>
-                  <div className="text-xs text-gray-500">
-                    {post.category || "General"} · {post.status === "published" ? `Published ${fmt(post.published_at)}` : `Edited ${fmt(post.updated_at || post.created_at)}`}
+                  <Link href={`/admin/posts/${post.id}`} className="font-display text-lg font-semibold text-walnut hover:underline">{post.title}</Link>
+                  <div className="text-sm text-muted">
+                    <span className="kicker">{post.category || "General"}</span>
+                    <span className="ml-3">{post.status === "published" ? `Published ${fmt(post.published_at)}` : `Last edited ${fmt(post.updated_at || post.created_at)}`}</span>
                   </div>
                 </td>
                 <td className="p-4">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${post.status === "published" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
+                  <span className={`px-2 py-0.5 text-sm border ${post.status === "published" ? "border-ok/40 text-ok" : "border-warn/40 text-warn italic"}`}>
                     {post.status === "published" ? "Published" : "Draft"}
                   </span>
                 </td>
-                <td className="p-4 text-sm text-gray-500 whitespace-nowrap">
+                <td className="p-4 text-sm text-muted whitespace-nowrap">
                   <span className="inline-flex items-center gap-1 mr-3"><LuEye size={14} /> {post.views || 0}</span>
                   <span className="inline-flex items-center gap-1"><LuHeart size={14} /> {post.likes || 0}</span>
                 </td>
                 <td className="p-4 text-right whitespace-nowrap">
-                  <Link href={postPath(post.slug)} target="_blank" title={post.status === "published" ? "View" : "Preview"} className="inline-flex p-2 rounded-lg hover:bg-gray-100">
+                  <Link href={postPath(post.slug)} target="_blank" title={post.status === "published" ? "View" : "Preview"} className="inline-flex p-2 text-walnut hover:bg-paper-deep">
                     <LuExternalLink size={18} /><span className="sr-only">View</span>
                   </Link>
-                  <Link href={`/admin/posts/${post.id}`} title="Edit" className="inline-flex p-2 rounded-lg hover:bg-gray-100">
+                  <Link href={`/admin/posts/${post.id}`} title="Edit" className="inline-flex p-2 text-walnut hover:bg-paper-deep">
                     <LuPencil size={18} /><span className="sr-only">Edit</span>
                   </Link>
-                  <button onClick={() => deletePost(post)} title="Delete" className="p-2 text-red-600 rounded-lg hover:bg-red-50">
+                  <button onClick={() => deletePost(post)} title="Delete" className="p-2 text-danger hover:bg-paper-deep">
                     <LuTrash2 size={18} /><span className="sr-only">Delete</span>
                   </button>
                 </td>
@@ -128,8 +129,8 @@ export default function AdminDashboard() {
           </tbody>
         </table>
         {!loading && shown.length === 0 && (
-          <div className="p-16 text-center text-gray-500">
-            {posts.length === 0 ? "No stories yet. Start with New story." : "Nothing here."}
+          <div className="p-16 text-center italic text-muted">
+            {posts.length === 0 ? "No stories yet. Start one with New story." : "No stories in this list."}
           </div>
         )}
       </div>

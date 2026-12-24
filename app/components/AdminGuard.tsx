@@ -36,6 +36,6 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
     };
   }, [router, pathname]);
 
-  if (state === 'checking') return <div className="p-20 text-center text-gray-500">Checking your sign-in…</div>;
+  if (state === 'checking') return <div className="p-24 text-center italic text-muted">Checking your sign-in…</div>;
   return <>{children}</>;
 }

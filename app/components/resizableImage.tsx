@@ -27,13 +27,13 @@ const ImageComponent = ({ node, updateAttributes, deleteNode, selected }: any) =
           // If centered, remove float, otherwise use the attribute
           float: isCenter ? 'none' : (node.attrs.float || 'none') 
         }}
-          className={`rounded-lg resizable-image ${selected ? 'ring-4 ring-blue-500 ring-offset-2' : ''}`}
+          className={`resizable-image ${selected ? 'ring-4 ring-tobacco ring-offset-2 ring-offset-card' : ''}`}
         />
         
         {/* Delete Button - Appears on Hover or Selection */}
         <button
           onClick={deleteNode}
-          className="absolute top-2 right-2 bg-red-500 text-white p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+          className="absolute top-2 right-2 bg-danger text-card p-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
         >
           <LuTrash2 size={16} />
         </button>
@@ -58,7 +58,7 @@ const ImageComponent = ({ node, updateAttributes, deleteNode, selected }: any) =
             document.addEventListener('mousemove', onMouseMove);
             document.addEventListener('mouseup', onMouseUp);
           }}
-          className="absolute bottom-0 right-0 w-4 h-4 bg-blue-500 cursor-nwse-resize rounded-tl-sm opacity-0 group-hover:opacity-100"
+          className="absolute bottom-0 right-0 w-4 h-4 bg-tobacco cursor-nwse-resize opacity-0 group-hover:opacity-100"
         />
       </div>
     </NodeViewWrapper>

@@ -37,6 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const formatDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
 
+const readingTime = (html: string) => Math.max(1, Math.round(html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 230));
+
 export default async function PostPage({ params }: Props) {
   const { slug: raw } = await params;
   const slug = decodeURIComponent(raw);
@@ -48,30 +50,38 @@ export default async function PostPage({ params }: Props) {
   const related = await getRelatedPosts(post.category, post.id);
 
   return (
-    <article className="max-w-3xl mx-auto px-4 py-12">
+    <article className="px-5 sm:px-8 pt-12 sm:pt-16">
       <ViewCounter slug={post.slug} />
-      <header className="mb-8 pb-8 border-b">
-        <Link href={categoryPath(post.category)} className="text-xs uppercase tracking-widest text-gray-500">
-          {post.category}
-        </Link>
-        <h1 className="text-4xl md:text-5xl font-extrabold mt-2 mb-4">{post.title}</h1>
-        <p className="text-sm text-gray-500">{formatDate(post.published_at)}</p>
+      <header className="max-w-3xl mx-auto text-center">
+        <Link href={categoryPath(post.category)} className="kicker text-lg hover:text-walnut">{post.category}</Link>
+        <h1 className="headline text-walnut text-[clamp(2.4rem,6vw,4.25rem)] mt-3">{post.title}</h1>
+        <p className="text-sm text-muted mt-6">
+          <time dateTime={post.published_at || undefined}>{formatDate(post.published_at)}</time>
+          <span className="mx-3 text-rule" aria-hidden>/</span>
+          {readingTime(post.content)} min read
+        </p>
       </header>
 
-      {post.featured_image_url && (
-        <img src={post.featured_image_url} alt="" className="w-full rounded-lg mb-10" />
+      {post.featured_image_url ? (
+        <figure className="max-w-5xl mx-auto mt-12">
+          <img src={post.featured_image_url} alt="" className="w-full max-h-[70vh] object-cover" />
+        </figure>
+      ) : (
+        <div className="max-w-xs mx-auto mt-12 border-t-[3px] border-double border-walnut" aria-hidden />
       )}
 
-      <div className="prose prose-lg max-w-none post-body" dangerouslySetInnerHTML={{ __html: post.content }} />
+      <div className="post-body has-dropcap mt-12" dangerouslySetInnerHTML={{ __html: post.content }} />
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mt-12 pt-8 border-t">
+      <div className="max-w-[42rem] mx-auto mt-14 pt-8 border-t border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <LikeButton postId={post.id} initialLikes={post.likes} />
         <ShareButtons title={post.title} path={postPath(post.slug)} />
       </div>
 
-      <RelatedPosts category={post.category} posts={related} />
-      <div className="mt-16">
-        <NewsletterSignup />
+      <div className="max-w-6xl mx-auto">
+        <RelatedPosts category={post.category} posts={related} />
+        <div className="mt-16">
+          <NewsletterSignup />
+        </div>
       </div>
     </article>
   );

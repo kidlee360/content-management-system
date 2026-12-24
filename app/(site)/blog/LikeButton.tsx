@@ -41,13 +41,13 @@ export default function LikeButton({ postId, initialLikes }: { postId: number; i
     <button
       onClick={handleLike}
       aria-pressed={hasLiked}
-      className={`flex items-center gap-2 px-4 py-2 rounded-full border transition ${hasLiked ? "bg-pink-50 border-pink-200 text-pink-600" : "hover:bg-gray-50"}`}
+      className={`flex items-center gap-2 px-4 py-2 border transition ${hasLiked ? "bg-walnut border-walnut text-card" : "border-rule text-walnut hover:border-walnut hover:bg-paper-deep"}`}
     >
       <svg className={`w-5 h-5 ${hasLiked ? "fill-current" : "fill-none"}`} stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
       </svg>
-      <span className="font-bold">{likes}</span>
-      <span className="sr-only">likes</span>
+      <span className="font-semibold">{likes}</span>
+      <span>{likes === 1 ? "like" : "likes"}</span>
     </button>
   );
 }

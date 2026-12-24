@@ -37,24 +37,24 @@ export default function ImageUploader({ value, onChange }: { value: string; onCh
   );
 
   return (
-    <section className="bg-white p-6 rounded-xl border">
-      <h2 className="font-bold mb-4">Featured image</h2>
+    <section className="bg-card p-6 border border-rule">
+      <h2 className="font-display text-xl font-semibold text-walnut mb-4">Featured image</h2>
       {value ? (
         <>
-          <img src={value} alt="Featured image" className="w-full h-auto rounded-lg mb-3" />
+          <img src={value} alt="Featured image" className="w-full h-auto mb-3" />
           <div className="flex gap-3 text-sm">
-            {picker("Replace", "cursor-pointer underline")}
-            <button type="button" onClick={() => onChange("")} className="underline text-red-600">Remove</button>
+            {picker("Replace", "cursor-pointer underline text-walnut")}
+            <button type="button" onClick={() => onChange("")} className="underline text-danger">Remove</button>
           </div>
         </>
       ) : (
         picker(
           "Upload photo",
-          "border-2 border-dashed rounded-lg h-40 flex flex-col items-center justify-center text-gray-500 cursor-pointer hover:bg-gray-50",
+          "border border-dashed border-rule h-40 flex flex-col items-center justify-center text-muted cursor-pointer hover:bg-paper hover:border-walnut",
           <svg className="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden><path d="M12 4v16m8-8H4" strokeWidth="2" strokeLinecap="round" /></svg>
         )
       )}
-      <p className="mt-2 text-xs text-gray-500">Recommended size: 1200×630px</p>
+      <p className="mt-2 text-sm italic text-muted">Recommended size: 1200×630px</p>
     </section>
   );
 }
