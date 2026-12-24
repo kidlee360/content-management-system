@@ -124,8 +124,8 @@ body {
 .post-body pre code { background: none; padding: 0; }
 .post-body hr { border: 0; border-top: 1px solid var(--color-rule); margin: 2.5em auto; width: 30%; }
 .post-body img { max-width: 100% !important; height: auto !important; }
-.post-body img[style*="float: left"], .post-body img[float="left"] { float: left; margin: .3em 1.5rem 1rem 0; }
-.post-body img[style*="float: right"], .post-body img[float="right"] { float: right; margin: .3em 0 1rem 1.5rem; }
+.post-body img[style*="float: left"], .post-body img[style*="float:left"], .post-body img[float="left"] { float: left; margin: .3em 1.5rem 1rem 0; }
+.post-body img[style*="float: right"], .post-body img[style*="float:right"], .post-body img[float="right"] { float: right; margin: .3em 0 1rem 1.5rem; }
 @media (max-width: 640px) {
   .post-body { font-size: 1.1rem; }
   .post-body img { float: none !important; margin: 1rem auto !important; display: block; width: 100% !important; }

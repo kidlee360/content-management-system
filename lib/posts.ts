@@ -1,6 +1,8 @@
 import 'server-only';
-import DOMPurify from 'isomorphic-dompurify';
 import pool from './db';
+import { cleanPostHtml } from './sanitize';
+
+export { cleanPostHtml };
 
 export type PostSummary = {
   id: number;
@@ -30,9 +32,6 @@ export function textExcerpt(html: string, length = 200) {
   return text.length > length ? `${text.slice(0, length).replace(/\s+\S*$/, '')}…` : text;
 }
 
-export function cleanPostHtml(html: string) {
-  return DOMPurify.sanitize(html || '', { ADD_ATTR: ['style', 'float', 'class'] });
-}
 
 const toIso = (d: unknown) => (d ? new Date(d as string).toISOString() : null);
 
