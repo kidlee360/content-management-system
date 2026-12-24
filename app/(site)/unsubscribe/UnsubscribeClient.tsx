@@ -7,13 +7,10 @@ import axios from 'axios';
 export default function UnsubscribeClient() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
-  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'success' | 'error'>(token ? 'loading' : 'error');
 
   useEffect(() => {
-    if (!token) {
-      setStatus('error');
-      return;
-    }
+    if (!token) return;
     axios
       .post('/api/unsubscribe', { token })
       .then(() => setStatus('success'))

@@ -8,6 +8,7 @@ import api from "@/lib/api";
 import { slugify } from "@/lib/slugify";
 import { postPath } from "@/lib/site";
 import { uploadImagesInHtml } from "@/lib/uploadImages";
+import { errorMessage } from "@/lib/errors";
 import RichTextEditor from "./components/richTextEditor";
 import ImageUploader from "./components/file";
 
@@ -131,8 +132,8 @@ export default function PostEditor({ postId }: { postId?: string }) {
       else if (nl?.sent) toast.success(`Newsletter sent to ${nl.sent} subscriber(s).`);
 
       if (!isEdit) router.replace(`/admin/posts/${data.id}`);
-    } catch (error: any) {
-      toast.error(error?.response?.data?.error || "Could not save the story.");
+    } catch (error) {
+      toast.error(errorMessage(error, "Could not save the story."));
     } finally {
       setSaving(false);
     }

@@ -35,7 +35,22 @@ export function textExcerpt(html: string, length = 200) {
 
 const toIso = (d: unknown) => (d ? new Date(d as string).toISOString() : null);
 
-function summary(row: any): PostSummary {
+type PostRow = {
+  id: number;
+  title: string | null;
+  slug: string;
+  category: string | null;
+  content: string | null;
+  featured_image_url: string | null;
+  published_at: Date | string | null;
+  created_at: Date | string;
+  updated_at?: Date | string | null;
+  status?: string;
+  views: number | null;
+  likes: number | null;
+};
+
+function summary(row: PostRow): PostSummary {
   return {
     id: row.id,
     title: (row.title || '').trim() || 'Untitled',
@@ -50,7 +65,7 @@ function summary(row: any): PostSummary {
 }
 
 export async function getPublishedPosts(): Promise<PostSummary[]> {
-  const result = await pool.query(
+  const result = await pool.query<PostRow>(
     `SELECT id, title, slug, category, content, featured_image_url, published_at, created_at, views, likes
      FROM posts WHERE status = 'published' AND slug <> ''
      ORDER BY COALESCE(published_at, created_at) DESC`
@@ -59,7 +74,7 @@ export async function getPublishedPosts(): Promise<PostSummary[]> {
 }
 
 export async function getPublishedPost(slug: string): Promise<PostFull | null> {
-  const result = await pool.query(
+  const result = await pool.query<PostRow>(
     `SELECT * FROM posts WHERE slug = $1 AND status = 'published' LIMIT 1`,
     [slug]
   );
@@ -67,15 +82,23 @@ export async function getPublishedPost(slug: string): Promise<PostFull | null> {
   if (!row) return null;
   return {
     ...summary(row),
-    content: cleanPostHtml(row.content),
-    status: row.status,
+    content: cleanPostHtml(row.content || ''),
+    status: row.status || 'draft',
     created_at: toIso(row.created_at)!,
     updated_at: toIso(row.updated_at),
   };
 }
 
+export async function getCategories(): Promise<string[]> {
+  const result = await pool.query<{ category: string }>(
+    `SELECT DISTINCT COALESCE(NULLIF(category, ''), 'General') AS category
+     FROM posts WHERE status = 'published' AND slug <> '' ORDER BY 1`
+  );
+  return result.rows.map((r) => r.category);
+}
+
 export async function getRelatedPosts(category: string, currentId: number): Promise<PostSummary[]> {
-  const result = await pool.query(
+  const result = await pool.query<PostRow>(
     `SELECT id, title, slug, category, content, featured_image_url, published_at, created_at, views, likes
      FROM posts WHERE status = 'published' AND slug <> '' AND category = $1 AND id <> $2
      ORDER BY COALESCE(published_at, created_at) DESC LIMIT 3`,
