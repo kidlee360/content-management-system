@@ -1,10 +1,7 @@
-import { Suspense } from 'react';
-import CMSEditor from '../../CMSEditor';
+import { redirect } from "next/navigation";
 
-export default function EditorPage() {
-  return (
-    <Suspense fallback={<div className="p-20 text-center">Loading post data...</div>}>
-      <CMSEditor />
-    </Suspense>
-  );
+// Old editor links: /admin/editor and /admin/editor?id=12.
+export default async function OldEditorLink({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  const { id } = await searchParams;
+  redirect(id ? `/admin/posts/${encodeURIComponent(id)}` : "/admin/posts/new");
 }

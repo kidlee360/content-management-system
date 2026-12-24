@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
 import pool from './db';
+import { postPath } from './site';
 
 const escapeHtml = (s: string) =>
   String(s ?? '')
@@ -33,7 +34,7 @@ export async function sendNewPostEmails(post: { title: string; slug: string; cat
   try {
     const resend = new Resend(apiKey);
     const subs = await pool.query('SELECT email, unsubscribe_token FROM subscribers');
-    const postUrl = `${siteUrl}/blog?slug=${encodeURIComponent(post.slug)}`;
+    const postUrl = `${siteUrl}${postPath(post.slug)}`;
     const title = escapeHtml(post.title);
     const category = escapeHtml(post.category || 'General');
 
