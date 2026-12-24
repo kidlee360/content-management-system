@@ -1,16 +1,20 @@
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 export default function SiteFooter() {
   return (
-    <footer className="border-t mt-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row gap-4 justify-between text-sm text-gray-500">
-        <p>© {new Date().getFullYear()} {SITE_NAME}</p>
-        <nav className="flex gap-4">
-          <Link href="/">Stories</Link>
-          <Link href="/#newsletter">Newsletter</Link>
-          <Link href="/login">Admin</Link>
+    <footer className="mt-24 bg-walnut text-paper">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12 grid gap-8 sm:grid-cols-2 items-end">
+        <div>
+          <p className="font-display text-3xl font-semibold">{SITE_NAME}</p>
+          <p className="italic text-paper-deep mt-1">{SITE_TAGLINE}</p>
+        </div>
+        <nav className="flex gap-6 sm:justify-end text-paper-deep">
+          <Link href="/" className="hover:text-card">Stories</Link>
+          <Link href="/#newsletter" className="hover:text-card">Newsletter</Link>
+          <Link href="/login" className="hover:text-card">Admin</Link>
         </nav>
+        <p className="text-sm text-paper-deep/80 sm:col-span-2 border-t border-paper-deep/20 pt-6">© {new Date().getFullYear()} {SITE_NAME}</p>
       </div>
     </footer>
   );

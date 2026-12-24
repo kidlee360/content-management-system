@@ -13,5 +13,5 @@ export default function AdminLink() {
     return () => data.subscription.unsubscribe();
   }, []);
   if (!signedIn) return null;
-  return <Link href="/admin/dashboard" className="hover:text-gray-900">Dashboard</Link>;
+  return <Link href="/admin/dashboard" className="hover:text-ink">Dashboard</Link>;
 }

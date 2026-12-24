@@ -1,35 +1,141 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Magazine palette: brown inks on warm, brownish-white paper. */
+@theme {
+  --color-paper: #EFE3CF;
+  --color-paper-deep: #E4D4BA;
+  --color-card: #F8F0E3;
+  --color-ink: #2B1D14;
+  --color-walnut: #5A3A22;
+  --color-tobacco: #8B5E34;
+  --color-rule: #CDB89A;
+  --color-muted: #6E5A48;
+  --color-ok: #3F6B3A;
+  --color-warn: #8A6410;
+  --color-danger: #9B2C1F;
+
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, "Times New Roman", serif;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-newsreader), Georgia, serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-
-/* Support toggling via the 'dark' class (used by next-themes with attribute="class") */
-.dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-}
-
+html { background: var(--color-paper); }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  .ProseMirror h1 { font-size: 2rem; font-weight: bold; }
- .ProseMirror h2 { font-size: 1.5rem; font-weight: bold; }
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-feature-settings: "kern", "liga", "onum";
 }
+
+::selection { background: #D9C3A0; color: var(--color-ink); }
+
+:focus-visible {
+  outline: 2px solid var(--color-tobacco);
+  outline-offset: 2px;
+}
+
+/* Category names: true small caps, the way magazines set them. */
+.kicker {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  color: var(--color-tobacco);
+}
+
+/* Headlines */
+.headline {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Form fields share one look across the site and the admin area. */
+.field {
+  background: var(--color-card);
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  padding: 0.55rem 0.8rem;
+  color: var(--color-ink);
+}
+.field::placeholder { color: #9C8670; }
+.field:focus { outline: none; border-color: var(--color-walnut); box-shadow: 0 0 0 2px #E2CFAF; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  padding: 0.5rem 1.1rem; border-radius: 2px; font-weight: 600; font-size: 0.95rem;
+  border: 1px solid var(--color-walnut); transition: background-color .15s, color .15s;
+}
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: var(--color-walnut); color: var(--color-card); }
+.btn-primary:hover:not(:disabled) { background: var(--color-ink); border-color: var(--color-ink); }
+.btn-quiet { background: transparent; color: var(--color-walnut); }
+.btn-quiet:hover:not(:disabled) { background: var(--color-paper-deep); }
+
+/* ---------- Story body ---------- */
+.post-body {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 1.7;
+  color: var(--color-ink);
+  max-width: 42rem;
+  margin-inline: auto;
+}
+.post-body > * + * { margin-top: 1.1em; }
+.post-body p { display: flow-root; hyphens: auto; }
+/* Drop cap on the opening paragraph */
+.post-body.has-dropcap > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 4.6em;
+  line-height: 0.82;
+  padding: 0.06em 0.1em 0 0;
+  color: var(--color-walnut);
+}
+.post-body h1, .post-body h2, .post-body h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--color-walnut);
+  clear: both;
+  margin-top: 1.8em;
+}
+.post-body h1 { font-size: 2rem; }
+.post-body h2 { font-size: 1.65rem; }
+.post-body h3 { font-size: 1.35rem; }
+.post-body a { color: var(--color-walnut); text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 3px; }
+.post-body a:hover { text-decoration-color: var(--color-tobacco); }
+.post-body blockquote {
+  border-left: 3px solid var(--color-tobacco);
+  padding-left: 1.1em;
+  font-style: italic;
+  color: var(--color-walnut);
+  font-size: 1.15em;
+}
+.post-body ul { list-style: disc; padding-left: 1.4em; }
+.post-body ol { list-style: decimal; padding-left: 1.4em; }
+.post-body li + li { margin-top: .35em; }
+.post-body code { background: var(--color-paper-deep); padding: .1em .3em; border-radius: 2px; font-size: .9em; }
+.post-body pre { background: var(--color-ink); color: var(--color-paper); padding: 1em; overflow-x: auto; border-radius: 2px; }
+.post-body pre code { background: none; padding: 0; }
+.post-body hr { border: 0; border-top: 1px solid var(--color-rule); margin: 2.5em auto; width: 30%; }
+.post-body img { max-width: 100% !important; height: auto !important; }
+.post-body img[style*="float: left"], .post-body img[float="left"] { float: left; margin: .3em 1.5rem 1rem 0; }
+.post-body img[style*="float: right"], .post-body img[float="right"] { float: right; margin: .3em 0 1rem 1.5rem; }
+@media (max-width: 640px) {
+  .post-body { font-size: 1.1rem; }
+  .post-body img { float: none !important; margin: 1rem auto !important; display: block; width: 100% !important; }
+}
+
+/* The editor shows text much as readers will see it. */
+.editor-body .ProseMirror { font-size: 1.1rem; line-height: 1.65; max-width: none; }
+.editor-body .ProseMirror > * + * { margin-top: 0.9em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+.post-body p:empty { display: none; }

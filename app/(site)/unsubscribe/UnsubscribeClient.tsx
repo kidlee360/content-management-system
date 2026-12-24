@@ -21,20 +21,20 @@ export default function UnsubscribeClient() {
   }, [token]);
 
   return (
-    <div className="max-w-md mx-auto mt-20 p-8 text-center bg-white rounded-xl shadow-sm border">
-      {status === 'loading' && <p>Processing your request...</p>}
+    <div className="max-w-md mx-auto mt-20 px-5 text-center">
+      {status === 'loading' && <p className="italic text-muted">One moment…</p>}
 
       {status === 'success' && (
         <>
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">You&apos;re unsubscribed</h1>
-          <p className="text-gray-600">You won&apos;t get the newsletter any more. Sorry to see you go!</p>
+          <h1 className="headline text-walnut text-4xl mb-4">You&apos;re unsubscribed</h1>
+          <p className="italic text-muted text-lg">You won&apos;t get the newsletter any more. Sorry to see you go!</p>
         </>
       )}
 
       {status === 'error' && (
         <>
-          <h1 className="text-2xl font-bold text-red-600 mb-4">That link didn&apos;t work</h1>
-          <p className="text-gray-600">Please use the unsubscribe link from the newest email you received.</p>
+          <h1 className="headline text-walnut text-4xl mb-4">That link didn&apos;t work</h1>
+          <p className="italic text-muted text-lg">Please use the unsubscribe link from the newest email you received.</p>
         </>
       )}
     </div>

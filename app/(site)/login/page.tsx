@@ -39,22 +39,23 @@ function LoginForm() {
 
   return (
     <div className="flex items-center justify-center min-h-[80vh] px-4">
-      <form onSubmit={handleLogin} className="p-8 bg-white rounded-xl shadow-lg border w-full max-w-sm">
-        <h1 className="text-2xl font-bold mb-6 text-center">Admin sign in</h1>
-        <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="email">Email</label>
+      <form onSubmit={handleLogin} className="p-8 sm:p-10 bg-card border border-rule w-full max-w-sm">
+        <h1 className="headline text-walnut text-4xl mb-2 text-center">Sign in</h1>
+        <p className="italic text-muted text-center mb-8">For the people who write here.</p>
+        <label className="block text-sm font-semibold text-walnut mb-1" htmlFor="email">Email</label>
         <input
           id="email" type="email" required autoComplete="email" value={email}
-          className="w-full p-2 mb-4 border rounded outline-none focus:ring-2 ring-blue-500"
+          className="field w-full mb-5"
           onChange={(e) => setEmail(e.target.value)}
         />
-        <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="password">Password</label>
+        <label className="block text-sm font-semibold text-walnut mb-1" htmlFor="password">Password</label>
         <input
           id="password" type="password" required autoComplete="current-password" value={password}
-          className="w-full p-2 mb-6 border rounded outline-none focus:ring-2 ring-blue-500"
+          className="field w-full mb-6"
           onChange={(e) => setPassword(e.target.value)}
         />
-        {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
-        <button disabled={busy} className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 transition disabled:opacity-50">
+        {error && <p role="alert" className="text-sm text-danger mb-4">{error}</p>}
+        <button disabled={busy} className="btn btn-primary w-full">
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
@@ -64,7 +65,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="p-20 text-center">Loading…</div>}>
+    <Suspense fallback={<div className="p-24 text-center italic text-muted">Loading…</div>}>
       <LoginForm />
     </Suspense>
   );

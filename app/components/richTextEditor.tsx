@@ -5,7 +5,7 @@ import { BubbleMenu } from '@tiptap/react/menus';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import TextAlign from '@tiptap/extension-text-align';
-import { LuImagePlus, LuBold, LuItalic, LuHeading1, LuHeading2, LuCode, LuLink, LuTrash2, LuAlignLeft, LuAlignCenter, LuAlignRight } from 'react-icons/lu';
+import { LuImagePlus, LuBold, LuItalic, LuHeading1, LuHeading2, LuCode, LuLink, LuTrash2, LuAlignLeft, LuAlignCenter, LuAlignRight, LuPanelLeft, LuPanelRight, LuSquare, LuQuote, LuList, LuListOrdered } from 'react-icons/lu';
 import { ResizableImage } from './resizableImage'; // adjust path
 
 interface TiptapEditorProps {
@@ -57,161 +57,183 @@ const handleEditorChange = () => {
 };
 
   return (
-    <div className="border border-gray-300 rounded-lg overflow-hidden bg-white shadow-sm">
+    <div className="border border-rule bg-card">
       {/* 1. BUBBLE MENU - Appears on text selection */}
       <BubbleMenu 
         editor={editor} 
         //tippyOptions={{ duration: 100 }}
-        className="flex items-center gap-1 p-1 bg-gray-900 text-white rounded-lg shadow-xl border border-gray-700"
+        className="flex items-center gap-1 p-1 bg-ink text-card shadow-lg"
       >
-        <button
+        <button type="button"
+          aria-label="Bold" title="Bold"
           onClick={() => editor.chain().focus().toggleBold().run()}
-          className={`p-1.5 rounded hover:bg-gray-700 ${editor.isActive('bold') ? 'text-blue-400' : ''}`}
+          className={`p-1.5 rounded hover:bg-walnut ${editor.isActive('bold') ? 'text-tobacco' : ''}`}
         >
           <LuBold size={16} />
         </button>
-        <button
+        <button type="button"
+          aria-label="Italic" title="Italic"
           onClick={() => editor.chain().focus().toggleItalic().run()}
-          className={`p-1.5 rounded hover:bg-gray-700 ${editor.isActive('italic') ? 'text-blue-400' : ''}`}
+          className={`p-1.5 rounded hover:bg-walnut ${editor.isActive('italic') ? 'text-tobacco' : ''}`}
         >
           <LuItalic size={16} />
         </button>
-        <button
+        <button type="button"
+          aria-label="Code" title="Code"
           onClick={() => editor.chain().focus().toggleCode().run()}
-          className={`p-1.5 rounded hover:bg-gray-700 ${editor.isActive('code') ? 'text-blue-400' : ''}`}
+          className={`p-1.5 rounded hover:bg-walnut ${editor.isActive('code') ? 'text-tobacco' : ''}`}
         >
           <LuCode size={16} />
         </button>
-         <button
+         <button type="button"
           onClick={() => editor.chain().focus().setTextAlign('left').run()}
-          className={`p-1.5 rounded hover:bg-gray-700 ${editor.isActive('textAlign', { align: 'left' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Align Text Left"
+          className={`p-1.5 rounded hover:bg-walnut ${editor.isActive('textAlign', { align: 'left' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Align text left" title="Align text left"
         >
           <LuAlignLeft size={16} />
         </button>
-        <button
+        <button type="button"
           onClick={() => editor.chain().focus().setTextAlign('center').run()}
-          className={`p-1.5 rounded hover:bg-gray-700 ${editor.isActive('textAlign', { align: 'center' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Align Text Center"
+          className={`p-1.5 rounded hover:bg-walnut ${editor.isActive('textAlign', { align: 'center' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Center text" title="Center text"
         >
           <LuAlignCenter size={16} />
         </button>
-        <button
+        <button type="button"
           onClick={() => editor.chain().focus().setTextAlign('right').run()}
-          className={`p-1.5 rounded hover:bg-gray-700 ${editor.isActive('textAlign', { align: 'right' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Align Texts Right"
+          className={`p-1.5 rounded hover:bg-walnut ${editor.isActive('textAlign', { align: 'right' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Align text right" title="Align text right"
         >
           <LuAlignRight size={16} />
         </button>
-        <div className="w-[1px] h-4 bg-gray-600 mx-1" />
-        <button
+        <div className="w-[1px] h-4 bg-card/40 mx-1" />
+        <button type="button"
+          aria-label="Add link" title="Add link"
           onClick={() => {
-            const url = window.prompt('URL');
+            const url = window.prompt('Link address');
             if (url) editor.chain().focus().setLink({ href: url }).run();
           }}
-          className={`p-1.5 rounded hover:bg-gray-700 ${editor.isActive('link') ? 'text-blue-400' : ''}`}
+          className={`p-1.5 rounded hover:bg-walnut ${editor.isActive('link') ? 'text-tobacco' : ''}`}
         >
           <LuLink size={16} />
         </button>
-        <button
+        <button type="button"
           onClick={() => editor.chain().focus().updateAttributes('image', { float: 'left' }).run()}
-          className={`p-1.5 rounded hover:bg-gray-700 ${editor.isActive('image', { float: 'left' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Float image left"
+          className={`p-1.5 rounded hover:bg-walnut ${editor.isActive('image', { float: 'left' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Image on the left, text wraps" title="Image on the left, text wraps"
         >
           <LuAlignLeft size={16} />
         </button>
-        <button
+        <button type="button"
           onClick={() => editor.chain().focus().updateAttributes('image', { float: 'center' }).run()}
-          className={`p-1.5 rounded hover:bg-gray-700 ${editor.isActive('image', { float: 'center' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Center image"
+          className={`p-1.5 rounded hover:bg-walnut ${editor.isActive('image', { float: 'center' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Image centered" title="Image centered"
         >
           <LuAlignCenter size={16} />
         </button>
-        <button
+        <button type="button"
           onClick={() => editor.chain().focus().updateAttributes('image', { float: 'right' }).run()}
-          className={`p-1.5 rounded hover:bg-gray-700 ${editor.isActive('image', { float: 'right' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Float image right"
+          className={`p-1.5 rounded hover:bg-walnut ${editor.isActive('image', { float: 'right' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Image on the right, text wraps" title="Image on the right, text wraps"
         >
           <LuAlignRight size={16} />
         </button>
       </BubbleMenu>
       {/* TOOLBAR */}
-      <div className="flex items-center gap-1 p-2 border-b border-gray-200 bg-gray-50">
-        <button
+      <div className="flex flex-wrap items-center gap-1 p-2 border-b border-rule bg-paper sticky top-0 z-10 text-walnut">
+        <button type="button"
+          aria-label="Bold" title="Bold"
           onClick={() => editor.chain().focus().toggleBold().run()}
-          className={`p-2 rounded ${editor.isActive('bold') ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
+          className={`p-2 rounded ${editor.isActive('bold') ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
         >
           <LuBold size={18} />
         </button>
-        <button
+        <button type="button"
+          aria-label="Italic" title="Italic"
           onClick={() => editor.chain().focus().toggleItalic().run()}
-          className={`p-2 rounded ${editor.isActive('italic') ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
+          className={`p-2 rounded ${editor.isActive('italic') ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
         >
           <LuItalic size={18} />
         </button>
-        <button
+        <button type="button"
+          aria-label="Heading" title="Heading"
           onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-          className={`p-2 rounded ${editor.isActive('heading', { level: 1 }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
+          className={`p-2 rounded ${editor.isActive('heading', { level: 1 }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
         >
           <LuHeading1 size={18} />
         </button>
-        <button
+        <button type="button"
+          aria-label="Subheading" title="Subheading"
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          className={`p-2 rounded ${editor.isActive('heading', { level: 2 }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
+          className={`p-2 rounded ${editor.isActive('heading', { level: 2 }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
         >
           <LuHeading2 size={18} />
         </button>
 
-        <div className="w-[1px] h-6 bg-gray-300 mx-1" />
+        <div className="w-[1px] h-6 bg-rule mx-1" />
 
         {/* Text alignment buttons */}
-        <button
+        <button type="button"
           onClick={() => editor.chain().focus().setTextAlign('left').run()}
-          className={`p-2 rounded ${editor.isActive('textAlign', { align: 'left' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Align Text Left"
+          className={`p-2 rounded ${editor.isActive('textAlign', { align: 'left' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Align text left" title="Align text left"
         >
           <LuAlignLeft size={18} />
         </button>
-        <button
+        <button type="button"
           onClick={() => editor.chain().focus().setTextAlign('center').run()}
-          className={`p-2 rounded ${editor.isActive('textAlign', { align: 'center' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Align Text Center"
+          className={`p-2 rounded ${editor.isActive('textAlign', { align: 'center' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Center text" title="Center text"
         >
           <LuAlignCenter size={18} />
         </button>
-        <button
+        <button type="button"
           onClick={() => editor.chain().focus().setTextAlign('right').run()}
-          className={`p-2 rounded ${editor.isActive('textAlign', { align: 'right' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Align Texts Right"
+          className={`p-2 rounded ${editor.isActive('textAlign', { align: 'right' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Align text right" title="Align text right"
         >
           <LuAlignRight size={18} />
         </button>
 
-        <button onClick={handleImageUpload} className="p-2 rounded hover:bg-gray-200" title="Insert Image">
+        <div className="w-[1px] h-6 bg-rule mx-1" />
+        <button type="button" onClick={() => editor.chain().focus().toggleBlockquote().run()} aria-label="Quote" title="Quote"
+          className={`p-2 rounded ${editor.isActive('blockquote') ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}>
+          <LuQuote size={18} />
+        </button>
+        <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()} aria-label="Bulleted list" title="Bulleted list"
+          className={`p-2 rounded ${editor.isActive('bulletList') ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}>
+          <LuList size={18} />
+        </button>
+        <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()} aria-label="Numbered list" title="Numbered list"
+          className={`p-2 rounded ${editor.isActive('orderedList') ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}>
+          <LuListOrdered size={18} />
+        </button>
+        <div className="w-[1px] h-6 bg-rule mx-1" />
+        <button type="button" onClick={handleImageUpload} className="p-2 rounded hover:bg-paper-deep" aria-label="Insert image" title="Insert image">
           <LuImagePlus size={20} />
         </button>
 
         {/* Image float controls */}
-        <button
+        <button type="button"
           onClick={() => editor.chain().focus().updateAttributes('image', { float: 'left' }).run()}
-          className={`p-2 rounded ${editor.isActive('image', { float: 'left' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Float image left"
+          className={`p-2 rounded ${editor.isActive('image', { float: 'left' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Image on the left, text wraps" title="Image on the left, text wraps"
         >
-          <LuAlignLeft size={18} />
+          <LuPanelLeft size={18} />
         </button>
-        <button
+        <button type="button"
           onClick={() => editor.chain().focus().updateAttributes('image', { float: 'center' }).run()}
-          className={`p-2 rounded ${editor.isActive('image', { float: 'center' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Center image"
+          className={`p-2 rounded ${editor.isActive('image', { float: 'center' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Image centered" title="Image centered"
         >
-          <LuAlignCenter size={18} />
+          <LuSquare size={18} />
         </button>
-        <button
+        <button type="button"
           onClick={() => editor.chain().focus().updateAttributes('image', { float: 'right' }).run()}
-          className={`p-2 rounded ${editor.isActive('image', { float: 'right' }) ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200'}`}
-          title="Float image right"
+          className={`p-2 rounded ${editor.isActive('image', { float: 'right' }) ? 'bg-walnut text-card' : 'hover:bg-paper-deep'}`}
+          aria-label="Image on the right, text wraps" title="Image on the right, text wraps"
         >
-          <LuAlignRight size={18} />
+          <LuPanelRight size={18} />
         </button>
       </div>
 
@@ -219,7 +241,7 @@ const handleEditorChange = () => {
       <EditorContent 
         editor={editor} 
         onChange = {handleEditorChange}
-        className="prose max-w-none p-4 min-h-[300px] focus:outline-none"
+        className="post-body editor-body p-5 min-h-[360px] focus:outline-none"
       />
 
       {/* RESIZE & DELETE STYLES */}
@@ -237,7 +259,7 @@ const handleEditorChange = () => {
           transition: all 0.2s;
         }
         .resizable-image.ProseMirror-selectednode {
-          outline: 3px solid #3b82f6;
+          outline: 3px solid #8B5E34;
         }
         /* Floats for images so text can wrap */
         .ProseMirror .float-left {
@@ -255,9 +277,9 @@ const handleEditorChange = () => {
           margin-left: auto;
           margin-right: auto;
         }
-        .prose p { display: flow-root; }  
+        .editor-body p { display: flow-root; }
         /* Stop headlines from jumping up into the space next to small images */
-        .prose h1, .prose h2, .prose h3 {
+        .editor-body h1, .editor-body h2, .editor-body h3 {
            clear: both;
           margin-top: 2rem;
         }

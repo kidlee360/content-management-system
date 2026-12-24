@@ -14,7 +14,7 @@ export default function NewsletterSignup() {
     setStatus("loading");
     try {
       const res = await axios.post("/api/newsletter", { email });
-      setMessage(res.status === 201 ? "Thanks for subscribing. New stories will come to your inbox." : res.data?.message || "You're already subscribed.");
+      setMessage(res.status === 201 ? "You're subscribed. New stories will come to your inbox." : res.data?.message || "You're already subscribed.");
       setStatus("done");
       setEmail("");
     } catch (err: any) {
@@ -24,21 +24,23 @@ export default function NewsletterSignup() {
   };
 
   return (
-    <section className="p-8 rounded-2xl text-center border bg-gray-50">
-      <h2 className="text-xl font-bold mb-2">Get new stories by email</h2>
-      <p className="text-gray-600 mb-6">One email when a new story is published. Unsubscribe any time.</p>
+    <section className="bg-paper-deep border-t-[3px] border-double border-walnut px-6 py-12 sm:px-12 grid gap-8 md:grid-cols-2 md:items-center">
+      <div>
+        <h2 className="headline text-walnut text-3xl sm:text-4xl">New stories, by letter</h2>
+        <p className="text-muted mt-3 text-lg">One email when a story is published. Leave any time with the link at the bottom.</p>
+      </div>
       {status === "done" ? (
-        <p className="font-medium">{message}</p>
+        <p className="italic text-lg text-walnut">{message}</p>
       ) : (
-        <form onSubmit={handleSignup} className="flex flex-col md:flex-row gap-3 max-w-md mx-auto">
+        <form onSubmit={handleSignup} className="flex flex-col sm:flex-row gap-3">
           <label htmlFor="newsletter-email" className="sr-only">Email address</label>
           <input
-            id="newsletter-email" type="email" required placeholder="your@email.com" value={email}
+            id="newsletter-email" type="email" required placeholder="you@example.com" value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="flex-1 px-4 py-2 rounded-lg border outline-none"
+            className="field flex-1"
           />
-          <button type="submit" disabled={status === "loading"} className="bg-gray-900 text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50">
-            {status === "loading" ? "Joining…" : "Subscribe"}
+          <button type="submit" disabled={status === "loading"} className="btn btn-primary">
+            {status === "loading" ? "Subscribing…" : "Subscribe"}
           </button>
         </form>
       )}

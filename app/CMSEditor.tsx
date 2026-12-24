@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import api from "@/lib/api";
@@ -144,7 +144,7 @@ export default function PostEditor({ postId }: { postId?: string }) {
     setEditorKey((k) => k + 1);
   };
 
-  if (loading) return <div className="p-20 text-center text-gray-500">Loading story…</div>;
+  if (loading) return <div className="p-24 text-center italic text-muted">Loading story…</div>;
 
   const pct = uploadProgress && uploadProgress.total ? Math.round((uploadProgress.completed / uploadProgress.total) * 100) : 0;
   const categories = CATEGORIES.includes(fields.category) ? CATEGORIES : [...CATEGORIES, fields.category];
@@ -153,74 +153,75 @@ export default function PostEditor({ postId }: { postId?: string }) {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex flex-wrap justify-between items-center gap-4 mb-8">
         <div>
-          <Link href="/admin/dashboard" className="text-sm text-gray-500 hover:text-gray-900">← All stories</Link>
-          <h1 className="text-2xl font-bold flex items-center gap-3 mt-1">
+          <Link href="/admin/dashboard" className="text-muted hover:text-walnut">All stories</Link>
+          <h1 className="headline text-walnut text-4xl flex flex-wrap items-baseline gap-x-4 gap-y-1 mt-1">
             {isEdit ? "Edit story" : "New story"}
-            <span className={`text-xs px-2 py-1 rounded-full ${status === "published" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
+            <span className={`font-serif text-sm font-normal px-2 py-0.5 border ${status === "published" ? "border-ok/40 text-ok" : "border-warn/40 text-warn italic"}`}>
               {status === "published" ? "Published" : "Draft"}
             </span>
-            {dirty && <span className="text-xs font-normal text-gray-500">Unsaved changes</span>}
+            {dirty && <span className="font-serif text-sm font-normal italic text-muted">Unsaved changes</span>}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {dirty && isEdit && <button onClick={discard} disabled={saving} className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900">Discard changes</button>}
+          {dirty && isEdit && <button onClick={discard} disabled={saving} className="btn btn-quiet border-transparent">Discard changes</button>}
           {isEdit && (
-            <Link href={postPath(saved.slug)} target="_blank" className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900">
+            <Link href={postPath(saved.slug)} target="_blank" className="btn btn-quiet border-transparent">
               {status === "published" ? "View" : "Preview"}
             </Link>
           )}
           {status === "published" ? (
             <>
-              <button onClick={() => save("draft")} disabled={saving} className="px-4 py-2 rounded-md border text-sm font-medium">Unpublish</button>
-              <button onClick={() => save("published")} disabled={saving || !dirty} className="px-5 py-2 rounded-md bg-gray-900 text-white text-sm font-semibold disabled:opacity-50">
+              <button onClick={() => save("draft")} disabled={saving} className="btn btn-quiet">Unpublish</button>
+              <button onClick={() => save("published")} disabled={saving || !dirty} className="btn btn-primary">
                 {saving ? "Saving…" : "Update"}
               </button>
             </>
           ) : (
             <>
-              <button onClick={() => save("draft")} disabled={saving} className="px-4 py-2 rounded-md border text-sm font-medium">{saving ? "Saving…" : "Save draft"}</button>
-              <button onClick={() => save("published")} disabled={saving} className="px-5 py-2 rounded-md bg-gray-900 text-white text-sm font-semibold disabled:opacity-50">Publish</button>
+              <button onClick={() => save("draft")} disabled={saving} className="btn btn-quiet">{saving ? "Saving…" : "Save draft"}</button>
+              <button onClick={() => save("published")} disabled={saving} className="btn btn-primary">Publish</button>
             </>
           )}
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-10 gap-8">
-        <section className="lg:col-span-7 bg-white p-8 rounded-xl border">
+        <section className="lg:col-span-7 bg-card p-6 sm:p-10 border border-rule">
           {uploadProgress && (
             <div className="mb-4">
-              <div className="text-sm text-gray-600 mb-1">Uploading images: {uploadProgress.completed}/{uploadProgress.total}</div>
-              <div className="w-full bg-gray-200 rounded h-2 overflow-hidden"><div className="bg-gray-900 h-2" style={{ width: `${pct}%` }} /></div>
+              <div className="text-sm text-muted mb-1">Uploading images: {uploadProgress.completed}/{uploadProgress.total}</div>
+              <div className="w-full bg-paper-deep h-1.5 overflow-hidden"><div className="bg-walnut h-1.5" style={{ width: `${pct}%` }} /></div>
             </div>
           )}
           <label htmlFor="post-title" className="sr-only">Title</label>
-          <input
-            id="post-title" type="text" placeholder="Story title…" value={fields.title}
-            onChange={(e) => onTitle(e.target.value)}
-            className="w-full text-4xl font-extrabold border-none outline-none mb-4 placeholder-gray-300"
+          <textarea
+            id="post-title" rows={2} placeholder="Story title…" value={fields.title}
+            onChange={(e) => onTitle(e.target.value.replace(/\n/g, " "))}
+            style={{ fieldSizing: "content" } as CSSProperties}
+            className="w-full headline text-walnut text-[2.6rem] bg-transparent border-none outline-none resize-none mb-4 placeholder:text-rule"
           />
-          <div className="text-sm text-gray-500 mb-8 flex items-center gap-2">
+          <div className="text-sm text-muted mb-8 flex items-center gap-2 border-b border-rule pb-4">
             <label htmlFor="post-slug">Web address: /blog/</label>
             <input
               id="post-slug" value={fields.slug}
               onChange={(e) => { setSlugTouched(true); set({ slug: slugify(e.target.value) }); }}
-              className="font-mono bg-gray-100 px-2 py-1 rounded flex-1 min-w-0 outline-none"
+              className="bg-paper px-2 py-1 flex-1 min-w-0 outline-none focus:ring-1 focus:ring-walnut"
             />
           </div>
           {status === "published" && saved.slug && fields.slug !== saved.slug && (
-            <p className="text-sm text-amber-700 -mt-6 mb-6">Changing the web address breaks links people already have to this story.</p>
+            <p className="text-sm text-warn -mt-6 mb-6">Changing the web address breaks links people already have to this story.</p>
           )}
           <RichTextEditor key={editorKey} initialContent={fields.content} onContentChange={(content) => set({ content })} />
         </section>
 
         <aside className="lg:col-span-3 space-y-6">
           <ImageUploader value={fields.featuredImageUrl} onChange={(url) => set({ featuredImageUrl: url })} />
-          <section className="bg-white p-6 rounded-xl border">
-            <h2 className="font-bold mb-4">Story settings</h2>
-            <label htmlFor="post-category" className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+          <section className="bg-card p-6 border border-rule">
+            <h2 className="font-display text-xl font-semibold text-walnut mb-4">Story settings</h2>
+            <label htmlFor="post-category" className="block text-sm font-semibold text-walnut mb-1">Section</label>
             <select
               id="post-category" value={fields.category} onChange={(e) => set({ category: e.target.value })}
-              className="w-full border rounded-md p-2"
+              className="field w-full"
             >
               {categories.map((c) => <option key={c}>{c}</option>)}
             </select>
