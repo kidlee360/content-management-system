@@ -1,51 +1,60 @@
 "use client";
-import React, { useState } from 'react';
-import { toast } from 'sonner';
-import supabase from '@/lib/supabaseClient';
+import React, { useState } from "react";
+import { toast } from "sonner";
+import supabase from "@/lib/supabaseClient";
 
-export default function ImageUploader({ onUploadSuccess }: { onUploadSuccess: (url: string) => void }) {
-  const [featuredImageUrl, setFeaturedImageUrl] = useState<string | null>(null);
+export default function ImageUploader({ value, onChange }: { value: string; onChange: (url: string) => void }) {
   const [uploading, setUploading] = useState(false);
 
   const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please choose an image file.');
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose an image file.");
       return;
     }
-
     setUploading(true);
-    const fileExt = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const filePath = `post-images/${crypto.randomUUID()}.${fileExt}`;
-
+    const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `post-images/${crypto.randomUUID()}.${ext}`;
     // Uses the signed-in admin's session; the storage rules only allow admins to upload.
-    const { error: uploadError } = await supabase.storage.from('post-images').upload(filePath, file, { contentType: file.type });
+    const { error } = await supabase.storage.from("post-images").upload(path, file, { contentType: file.type });
     setUploading(false);
-    if (uploadError) {
-      console.error('Featured image upload failed:', uploadError);
-      toast.error('The image could not be uploaded. Please try again.');
+    if (error) {
+      console.error("Featured image upload failed:", error);
+      toast.error("The image could not be uploaded. Please try again.");
       return;
     }
-
-    const { data } = supabase.storage.from('post-images').getPublicUrl(filePath);
-    setFeaturedImageUrl(data.publicUrl);
-    onUploadSuccess(data.publicUrl);
+    onChange(supabase.storage.from("post-images").getPublicUrl(path).data.publicUrl);
   };
 
+  const picker = (label: string, className: string, children?: React.ReactNode) => (
+    <label className={className}>
+      <input type="file" accept="image/*" onChange={handleUpload} className="hidden" disabled={uploading} />
+      {children}
+      <span>{uploading ? "Uploading…" : label}</span>
+    </label>
+  );
+
   return (
-    <section className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-      <h3 className="font-bold text-gray-800 mb-4">Featured Image</h3>
-      {featuredImageUrl ? (
-        <img src={featuredImageUrl} alt="Featured image" className="w-full h-auto rounded-lg" />
+    <section className="bg-white p-6 rounded-xl border">
+      <h2 className="font-bold mb-4">Featured image</h2>
+      {value ? (
+        <>
+          <img src={value} alt="Featured image" className="w-full h-auto rounded-lg mb-3" />
+          <div className="flex gap-3 text-sm">
+            {picker("Replace", "cursor-pointer underline")}
+            <button type="button" onClick={() => onChange("")} className="underline text-red-600">Remove</button>
+          </div>
+        </>
       ) : (
-        <label className="border-2 border-dashed border-gray-200 rounded-lg h-40 flex flex-col items-center justify-center text-gray-400 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all">
-          <input type="file" accept="image/*" onChange={handleUpload} className="hidden" disabled={uploading} />
-          <svg className="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" strokeWidth="2" strokeLinecap="round"/></svg>
-          <span>{uploading ? 'Uploading…' : 'Upload Photo'}</span>
-        </label>
+        picker(
+          "Upload photo",
+          "border-2 border-dashed rounded-lg h-40 flex flex-col items-center justify-center text-gray-500 cursor-pointer hover:bg-gray-50",
+          <svg className="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden><path d="M12 4v16m8-8H4" strokeWidth="2" strokeLinecap="round" /></svg>
+        )
       )}
-      <p className="mt-2 text-xs text-gray-500">Recommended size: 1200x630px</p>
+      <p className="mt-2 text-xs text-gray-500">Recommended size: 1200×630px</p>
     </section>
   );
 }

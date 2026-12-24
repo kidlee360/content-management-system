@@ -1,5 +1,11 @@
-import AdminGuard from '../components/AdminGuard';
+import AdminGuard from "../components/AdminGuard";
+import AdminHeader from "../components/AdminHeader";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <AdminGuard>{children}</AdminGuard>;
+  return (
+    <AdminGuard>
+      <AdminHeader />
+      <main>{children}</main>
+    </AdminGuard>
+  );
 }

@@ -1,15 +1,7 @@
 import pool from './db';
+import { slugify } from './slugify';
 
-export function slugify(text: string) {
-  return (text || '')
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w-]+/g, '')
-    .replace(/--+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
+export { slugify };
 
 /** A slug no other post uses. Pass the post's own id when editing. */
 export async function uniqueSlug(wanted: string, title: string, ownId?: number | string) {
