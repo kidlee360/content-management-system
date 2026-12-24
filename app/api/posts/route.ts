@@ -1,113 +1,116 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
-import { Resend } from 'resend';
+import { getAdmin, notAdmin } from '@/lib/auth';
+import { uniqueSlug } from '@/lib/slug';
+import { sendNewPostEmails, type NewsletterResult } from '@/lib/newsletter';
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
+type Status = 'draft' | 'published';
+const asStatus = (s: unknown): Status => (s === 'published' ? 'published' : 'draft');
 
-
-export async function GET( req: NextRequest) {
+// Public: published posts only.
+export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const reportName = searchParams.get('reportName');
-  if (reportName === 'publishedPosts') {
-  try {
-    const result = await pool.query('SELECT * FROM posts WHERE status = $1 ORDER BY created_at DESC', ['published']);
-    return NextResponse.json(result.rows, { status: 200 });
-  } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
-  }
-  } else {
+  if (reportName !== 'publishedPosts') {
     return NextResponse.json({ error: 'Invalid reportName parameter' }, { status: 400 });
   }
+  try {
+    const result = await pool.query(
+      `SELECT * FROM posts WHERE status = 'published'
+       ORDER BY COALESCE(published_at, created_at) DESC`
+    );
+    return NextResponse.json(result.rows, { status: 200 });
+  } catch (error) {
+    console.error('List posts error:', error);
+    return NextResponse.json({ error: 'Could not load posts' }, { status: 500 });
+  }
 }
 
+// Admin: create a post.
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  console.log('Received POST request with body:', body);
-  const { title, content, slug, featuredImageUrl, category, status} = body;
-  const categoryValue = category || 'General';
+  if (!(await getAdmin(req))) return notAdmin();
 
-  const now = new Date();
-  const formatted: string = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+  const body = await req.json().catch(() => ({}));
+  const title = String(body.title || '').trim();
+  if (!title) return NextResponse.json({ error: 'A title is needed.' }, { status: 400 });
+
+  const status = asStatus(body.status);
+  const category = String(body.category || '').trim() || 'General';
 
   try {
-    // 1. Check if slug exists
-    const checkSlug = await pool.query('SELECT slug FROM posts WHERE slug = $1', [slug]);
-
-    let finalSlug = slug;
-    if (checkSlug.rows.length > 0) {
-      // 2. If it exists, append a timestamp or random string to make it unique
-      finalSlug = `${slug}-${Date.now().toString().slice(-4)}`;
-    }
-
-    // 3. Insert into PostgreSQL
-    const newPost = await pool.query(
-      'INSERT INTO posts (title, content, slug, status, featured_image_url, category, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *',
-      [title, content, finalSlug, status, featuredImageUrl, categoryValue, formatted]
+    const slug = await uniqueSlug(body.slug, title);
+    const inserted = await pool.query(
+      `INSERT INTO posts (title, content, slug, status, featured_image_url, category, created_at, updated_at, published_at)
+       VALUES ($1, $2, $3, $4::text, $5, $6, now(), now(), CASE WHEN $4::text = 'published' THEN now() END)
+       RETURNING *`,
+      [title, body.content || '', slug, status, body.featuredImageUrl || null, category]
     );
+    const post = inserted.rows[0];
 
-    // 2. Fetch all your subscribers
-    const subResult = await pool.query('SELECT email FROM subscribers');
-    const emails = subResult.rows.map(row => row.email);
+    let newsletter: NewsletterResult | null = null;
+    if (status === 'published') newsletter = await sendNewPostEmails(post);
 
-    if (emails.length > 0) {
-      // Send personalized emails so the unsubscribe link targets each recipient.
-      await Promise.all(emails.map(async (userEmail: string) => {
-        const unsubscribeLink = `https://yourwebsite.com/unsubscribe?email=${encodeURIComponent(userEmail)}`;
-        return resend.emails.send({
-          from: 'Blog <newsletter@yourdomain.com>',
-          to: userEmail,
-          subject: `New Post: ${title}`,
-          html: `
-            <h1>${title}</h1>
-            <p>A new article has been published in <strong>${categoryValue}</strong>.</p>
-            <a href="https://yourwebsite.com/blog?slug=${finalSlug}">Read the full post here</a>
-            <br/><br/>
-            <small>You're receiving this because you subscribed to our blog.</small>
-            <hr />
-            <p style="font-size: 12px; color: #666;">
-              Don't want these anymore? 
-              <a href="${unsubscribeLink}">Unsubscribe here</a>.
-            </p>
-          `,
-        });
-      }));
-    }
-
-    return NextResponse.json(newPost.rows[0], { status: 201 });
+    return NextResponse.json({ ...post, newsletter }, { status: 201 });
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    console.error('Create post error:', error);
+    return NextResponse.json({ error: 'Could not save the post' }, { status: 500 });
   }
 }
 
+// Admin: update a post. The newsletter goes out the first time a post is published.
 export async function PUT(req: NextRequest) {
-  const body = await req.json();
-  const { id, title, content, slug, featuredImageUrl, category, status } = body;
-  const categoryValue = category || 'General';
+  if (!(await getAdmin(req))) return notAdmin();
+
+  const body = await req.json().catch(() => ({}));
+  const id = Number(body.id);
+  if (!id) return NextResponse.json({ error: 'Missing post id' }, { status: 400 });
+
+  const title = String(body.title || '').trim();
+  if (!title) return NextResponse.json({ error: 'A title is needed.' }, { status: 400 });
+
+  const status = asStatus(body.status);
+  const category = String(body.category || '').trim() || 'General';
 
   try {
-    const updatedPost = await pool.query(
-      'UPDATE posts SET title = $1, content = $2, slug = $3, status = $4, featured_image_url = $5, category = $6 WHERE id = $7 RETURNING *',
-      [title, content, slug, status, featuredImageUrl, categoryValue, id]
+    const existing = await pool.query('SELECT id, published_at FROM posts WHERE id = $1', [id]);
+    if (!existing.rowCount) return NextResponse.json({ error: 'Post not found' }, { status: 404 });
+    const firstPublish = status === 'published' && !existing.rows[0].published_at;
+
+    const slug = await uniqueSlug(body.slug, title, id);
+    const updated = await pool.query(
+      `UPDATE posts
+         SET title = $1, content = $2, slug = $3, status = $4::text, featured_image_url = $5, category = $6,
+             updated_at = now(),
+             published_at = CASE WHEN $4::text = 'published' THEN COALESCE(published_at, now()) ELSE published_at END
+       WHERE id = $7
+       RETURNING *`,
+      [title, body.content || '', slug, status, body.featuredImageUrl || null, category, id]
     );
-    return NextResponse.json(updatedPost.rows[0], { status: 200 });
+    const post = updated.rows[0];
+
+    let newsletter: NewsletterResult | null = null;
+    if (firstPublish) newsletter = await sendNewPostEmails(post);
+
+    return NextResponse.json({ ...post, newsletter }, { status: 200 });
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    console.error('Update post error:', error);
+    return NextResponse.json({ error: 'Could not save the post' }, { status: 500 });
   }
 }
 
+// Admin: delete a post.
 export async function DELETE(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const id = searchParams.get('id');
-  if (!id) {
-    return NextResponse.json({ error: 'Missing Post ID' }, { status: 400 });
-  }
+  if (!(await getAdmin(req))) return notAdmin();
+
+  const id = Number(new URL(req.url).searchParams.get('id'));
+  if (!id) return NextResponse.json({ error: 'Missing post id' }, { status: 400 });
 
   try {
-    const query = 'DELETE FROM posts WHERE id = $1';
-    await pool.query(query, [id]);
-    
-    return NextResponse.json({ message: 'Post deleted successfully' });
+    const result = await pool.query('DELETE FROM posts WHERE id = $1', [id]);
+    if (!result.rowCount) return NextResponse.json({ error: 'Post not found' }, { status: 404 });
+    return NextResponse.json({ message: 'Post deleted' });
   } catch (error) {
+    console.error('Delete post error:', error);
     return NextResponse.json({ error: 'Delete failed' }, { status: 500 });
   }
 }

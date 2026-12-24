@@ -6,42 +6,35 @@ import axios from 'axios';
 
 export default function UnsubscribeClient() {
   const searchParams = useSearchParams();
-  const email = searchParams.get('email');
+  const token = searchParams.get('token');
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
 
   useEffect(() => {
-    if (!email) {
+    if (!token) {
       setStatus('error');
       return;
     }
-
-    const performUnsubscribe = async () => {
-      try {
-        await axios.post('/api/unsubscribe', { email });
-        setStatus('success');
-      } catch (err) {
-        setStatus('error');
-      }
-    };
-
-    performUnsubscribe();
-  }, [email]);
+    axios
+      .post('/api/unsubscribe', { token })
+      .then(() => setStatus('success'))
+      .catch(() => setStatus('error'));
+  }, [token]);
 
   return (
     <div className="max-w-md mx-auto mt-20 p-8 text-center bg-white rounded-xl shadow-sm border">
       {status === 'loading' && <p>Processing your request...</p>}
-      
+
       {status === 'success' && (
         <>
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Unsubscribed Successfully</h1>
-          <p className="text-gray-600">You will no longer receive our newsletter. We're sorry to see you go!</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">You&apos;re unsubscribed</h1>
+          <p className="text-gray-600">You won&apos;t get the newsletter any more. Sorry to see you go!</p>
         </>
       )}
 
       {status === 'error' && (
         <>
-          <h1 className="text-2xl font-bold text-red-600 mb-4">Oops!</h1>
-          <p className="text-gray-600">We couldn't process your request. Please try again or contact support.</p>
+          <h1 className="text-2xl font-bold text-red-600 mb-4">That link didn&apos;t work</h1>
+          <p className="text-gray-600">Please use the unsubscribe link from the newest email you received.</p>
         </>
       )}
     </div>

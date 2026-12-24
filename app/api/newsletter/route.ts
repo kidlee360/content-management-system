@@ -1,46 +1,30 @@
-// app/api/newsletter/route.ts
 import { NextResponse } from 'next/server';
-//import { Pool } from 'pg';
 import pool from '@/lib/db';
-import { Resend } from 'resend';
+import { notifyNewSubscriber } from '@/lib/newsletter';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-//const pool = new Pool({
-  //connectionString: process.env.DATABASE_URL, // Ensure this is in your .env
-//});
-
+// Public: join the newsletter.
 export async function POST(request: Request) {
   try {
-    const { email } = await request.json();
-
-    if (!email || !email.includes('@')) {
-      return NextResponse.json({ error: 'Invalid email' }, { status: 400 });
+    const { email } = await request.json().catch(() => ({}));
+    const clean = String(email || '').trim().toLowerCase();
+    if (!EMAIL.test(clean) || clean.length > 254) {
+      return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
     }
 
-    // Insert into your 'subscribers' table
-    const query = `
-      INSERT INTO subscribers (email) 
-      VALUES ($1) 
-      ON CONFLICT (email) DO NOTHING 
-      RETURNING *;
-    `;
-    
-    const result = await pool.query(query, [email]);
-
-    if (result.rowCount === 0) {
-      return NextResponse.json({ message: 'Already subscribed' }, { status: 200 });
+    const result = await pool.query(
+      'INSERT INTO subscribers (email) VALUES ($1) ON CONFLICT (email) DO NOTHING RETURNING id',
+      [clean]
+    );
+    if (!result.rowCount) {
+      return NextResponse.json({ message: 'You are already subscribed.' }, { status: 200 });
     }
-    await resend.emails.send({
-      from: 'System <onboarding@resend.dev>',
-      to: 'YOUR_PERSONAL_EMAIL@gmail.com',
-      subject: 'New Subscriber! 🎉',
-      html: `<p>New user just joined: <strong>${email}</strong></p>`
-    });
 
-    return NextResponse.json({ message: 'Success' }, { status: 201 });
+    await notifyNewSubscriber(clean);
+    return NextResponse.json({ message: 'Subscribed' }, { status: 201 });
   } catch (error) {
-    console.error('Newsletter error:', error);
-    return NextResponse.json({ error: 'Database error' }, { status: 500 });
+    console.error('Newsletter signup error:', error);
+    return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });
   }
 }

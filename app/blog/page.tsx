@@ -17,7 +17,7 @@ export async function generateMetadata({ searchParams }: { searchParams: { slug?
     //const post = await res.json();
 
     // Query the database directly
-    const result = await pool.query('SELECT * FROM posts WHERE slug = $1 LIMIT 1', [slug]);
+    const result = await pool.query("SELECT * FROM posts WHERE slug = $1 AND status = 'published' LIMIT 1", [slug]);
     if (!result.rows || result.rows.length === 0) return { title: 'Post Not Found' };
     const post = result.rows[0];
 

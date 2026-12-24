@@ -6,6 +6,7 @@ export async function uploadImagesInHtml(content: string, slug = 'post', onProgr
   const doc = parser.parseFromString(content, 'text/html');
   const imgs = Array.from(doc.querySelectorAll('img'));
   const uploaded: Array<{ original: string; url: string }> = [];
+  let failed = 0;
 
   // Filter only embedded images (data/blob)
   const targets = imgs.filter((img) => {
@@ -14,7 +15,7 @@ export async function uploadImagesInHtml(content: string, slug = 'post', onProgr
   });
 
   const total = targets.length;
-  if (total === 0) return { content: doc.body.innerHTML, uploaded };
+  if (total === 0) return { content: doc.body.innerHTML, uploaded, failed };
 
   onProgress?.(0, total);
 
@@ -26,7 +27,7 @@ export async function uploadImagesInHtml(content: string, slug = 'post', onProgr
       const blob = await res.blob();
       const mime = blob.type || 'image/png';
       const ext = mime.split('/')[1] || 'png';
-      const filename = `${slug}-${Date.now()}-${i}.${ext}`;
+      const filename = `${(slug || 'post').slice(0, 60)}-${Date.now()}-${i}.${ext.replace(/[^a-z0-9]/gi, '')}`;
 
       // Upload to the `images` bucket. Ensure this bucket exists in your Supabase project.
       const { data: uploadData, error: uploadError } = await supabase.storage
@@ -35,6 +36,7 @@ export async function uploadImagesInHtml(content: string, slug = 'post', onProgr
 
       if (uploadError) {
         console.error('Supabase upload error for', filename, uploadError);
+        failed++;
         // advance progress even on error
         onProgress?.(i + 1, total);
         continue;
@@ -49,11 +51,11 @@ export async function uploadImagesInHtml(content: string, slug = 'post', onProgr
       uploaded.push({ original: src, url: publicUrl });
     } catch (err) {
       console.error('Error processing image src:', src, err);
+      failed++;
     }
 
     onProgress?.(i + 1, total);
-    console.log(`Uploaded ${i + 1} of ${total} images`);
   }
 
-  return { content: doc.body.innerHTML, uploaded };
+  return { content: doc.body.innerHTML, uploaded, failed };
 }
