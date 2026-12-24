@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import api from '@/lib/api';
 import Link from 'next/link';
 import { LuPlus, LuPencil, LuTrash2, LuEye } from 'react-icons/lu';
 
@@ -14,7 +14,7 @@ export default function AdminDashboard() {
 
   const fetchPosts = async () => {
     try {
-      const response = await axios.get('/api/posts/admin-list'); // A route that returns ALL posts
+      const response = await api.get('/api/posts/admin-list');
       setPosts(response.data);
     } catch (error) {
       console.error("Failed to fetch posts", error);
@@ -26,7 +26,7 @@ export default function AdminDashboard() {
   const deletePost = async (id: number) => {
     if (!confirm("Are you sure? This cannot be undone.")) return;
     try {
-      await axios.delete(`/api/posts?id=${id}`);
+      await api.delete(`/api/posts?id=${id}`);
       setPosts(posts.filter((p: any) => p.id !== id));
     } catch (error) {
       alert("Delete failed");
@@ -100,7 +100,7 @@ export default function AdminDashboard() {
                   </td>
                   <td className="p-4 text-right space-x-2">
                     <Link 
-                      href={`/?id=${post.id}`}
+                      href={`/admin/editor?id=${post.id}`}
                       className="inline-flex p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
                     >
                       <LuPencil size={18} />

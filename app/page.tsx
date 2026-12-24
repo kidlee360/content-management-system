@@ -1,10 +1,9 @@
-import { Suspense } from 'react';
-import CMSEditor from './CMSEditor';
+import { redirect } from 'next/navigation';
 
-export default function Page() {
-  return (
-    <Suspense fallback={<div className="p-20 text-center">Loading post data...</div>}>
-      <CMSEditor />
-    </Suspense>
-  );
+// Readers start at the blog. The editor now lives at /admin/editor.
+// (An old "/?id=..." edit link is sent on to the editor.)
+export default async function Home({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  const { id } = await searchParams;
+  if (id) redirect(`/admin/editor?id=${encodeURIComponent(id)}`);
+  redirect('/blogDisplay');
 }

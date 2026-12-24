@@ -1,34 +1,19 @@
-// app/api/posts/like/route.ts
 import { NextResponse } from 'next/server';
-//import { Pool } from 'pg';
 import pool from '@/lib/db';
 
-//const pool = new Pool({
-  //connectionString: process.env.DATABASE_URL,
-//});
-
+// Public: add one like to a published post.
 export async function POST(request: Request) {
   try {
-    const { postId } = await request.json();
+    const { postId } = await request.json().catch(() => ({}));
+    const id = Number(postId);
+    if (!id) return NextResponse.json({ error: 'Missing post id' }, { status: 400 });
 
-    if (!postId) {
-      return NextResponse.json({ error: 'Missing Post ID' }, { status: 400 });
-    }
-
-    // Atomic increment: Add 1 to the existing likes count
-    const query = `
-      UPDATE posts 
-      SET likes = COALESCE(likes, 0) + 1 
-      WHERE id = $1 
-      RETURNING likes;
-    `;
-    
-    const result = await pool.query(query, [postId]);
-
-    if (result.rowCount === 0) {
-      return NextResponse.json({ error: 'Post not found' }, { status: 404 });
-    }
-
+    const result = await pool.query(
+      `UPDATE posts SET likes = COALESCE(likes, 0) + 1
+       WHERE id = $1 AND status = 'published' RETURNING likes`,
+      [id]
+    );
+    if (!result.rowCount) return NextResponse.json({ error: 'Post not found' }, { status: 404 });
     return NextResponse.json({ likes: result.rows[0].likes }, { status: 200 });
   } catch (error) {
     console.error('Like error:', error);

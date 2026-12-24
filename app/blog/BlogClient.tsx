@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import api from '@/lib/api';
 import RelatedPosts from './RelatedPosts';
 import NewsletterSignup from './NewsLetter';
 import LikeButton from './LikeButton';
@@ -31,9 +32,9 @@ export default function PostPage() {
 
   useEffect(() => {
     const fetchPost = async () => {
-      if (!slug) return;
+      if (!slug) { setLoading(false); return; }
       try {
-        const response = await axios.get(`/api/posts/slug?slug=${slug}`);
+        const response = await api.get(`/api/posts/slug?slug=${encodeURIComponent(slug)}`);
         setPost(response.data);
       } catch (err) {
         console.error(err);
@@ -49,7 +50,6 @@ export default function PostPage() {
     const DOMPurify = require('isomorphic-dompurify');
     const clean = DOMPurify.sanitize(post.content || '', {
       ADD_ATTR: ['style', 'float', 'class'],
-      ADD_TAGS: ['iframe'],
     });
     setSanitizedHtml(clean);
   }, [post]);

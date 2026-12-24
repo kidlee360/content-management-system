@@ -6,7 +6,8 @@ import ImageUploader from './components/file';
 import ContentEditor from './components/contentEditor';
 import Header from './components/header';
 import Category from './components/category';
-import axios from 'axios';
+import api from '../lib/api';
+import { toast } from 'sonner';
 import { uploadImagesInHtml } from '../lib/uploadImages';
 
 export default function CMSPostEditor() {
@@ -41,7 +42,7 @@ export default function CMSPostEditor() {
     setIsLoading(true);
     try {
       // Create an API route or use your existing post fetcher
-      const response = await axios.get(`/api/posts/editor?id=${id}`); 
+      const response = await api.get(`/api/posts/editor?id=${id}`);
       const post = response.data;
       
       setPostData({
@@ -55,7 +56,8 @@ export default function CMSPostEditor() {
       setStatus(post.status);
     } catch (error) {
       console.error("Error fetching post for edit:", error);
-      alert("Could not load post data.");
+      toast.error("Could not load this post.");
+      router.push("/admin/dashboard");
     } finally {
       setIsLoading(false);
     }
@@ -81,14 +83,21 @@ export default function CMSPostEditor() {
   const formData = async (postData: postData, targetStatus: 'draft' | 'published') => {
     let contentToSubmit = postData.content;
     
-    // 1. Upload images from HTML
+    // 1. Upload images from HTML. If any fail, stop, so the post isn't saved
+    //    with a huge embedded image or a missing one.
     try {
       const result = await uploadImagesInHtml(postData.content, postData.slug, (completed, total) => {
         setUploadProgress({ completed, total });
       });
+      if (result.failed) {
+        toast.error(`${result.failed} image(s) could not be uploaded, so the post was not saved. Please try again.`);
+        return;
+      }
       contentToSubmit = result.content;
     } catch (err) {
       console.error('Error uploading images:', err);
+      toast.error('Images could not be uploaded, so the post was not saved.');
+      return;
     } finally {
       setTimeout(() => setUploadProgress(null), 800);
     }
@@ -101,21 +110,18 @@ export default function CMSPostEditor() {
 
     // 2. Submit to Backend (POST for new, PUT for existing)
     try {
-      if (isEditMode && postId) {
-        // UPDATE EXISTING
-        await axios.put(`/api/posts`, payload);
-        alert('Post updated successfully!');
-        router.push('/admin/dashboard');
-      } else {
-        // CREATE NEW
-        await axios.post('/api/posts', payload);
-        alert('Post created successfully!');
-        // Redirect to edit mode for the new post or reset
-        router.push('/admin/dashboard'); 
-      }
-    } catch (error) {
+      const response = isEditMode && postId
+        ? await api.put(`/api/posts`, payload)
+        : await api.post('/api/posts', payload);
+      toast.success(isEditMode ? 'Post updated.' : 'Post created.');
+      const newsletter = response.data?.newsletter;
+      if (newsletter?.skipped) toast.info(newsletter.skipped);
+      else if (newsletter?.failed) toast.warning(`${newsletter.failed} newsletter email(s) could not be sent.`);
+      else if (newsletter?.sent) toast.success(`Newsletter sent to ${newsletter.sent} subscriber(s).`);
+      router.push('/admin/dashboard');
+    } catch (error: any) {
       console.error('Error submitting form:', error);
-      alert('Failed to save post.');
+      toast.error(error?.response?.data?.error || 'Failed to save post.');
     }
   };
 

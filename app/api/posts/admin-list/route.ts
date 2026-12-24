@@ -1,25 +1,18 @@
 import { NextResponse } from 'next/server';
-//import { Pool } from 'pg';
 import pool from '@/lib/db';
+import { getAdmin, notAdmin } from '@/lib/auth';
 
-//const pool = new Pool({
-//  connectionString: process.env.DATABASE_URL,
-//});
-
-export async function GET() {
+// Admin: every post, drafts included, newest first.
+export async function GET(req: Request) {
+  if (!(await getAdmin(req))) return notAdmin();
   try {
-    // We select id, title, slug, status, and views for the dashboard table
-    // Ordering by created_at DESC ensures your latest work is always at the top
-    const query = `
-      SELECT id, title, slug, status, views, created_at 
-      FROM posts 
-      ORDER BY created_at DESC
-    `;
-    
-    const result = await pool.query(query);
+    const result = await pool.query(
+      `SELECT id, title, slug, status, views, likes, category, created_at, updated_at, published_at
+       FROM posts ORDER BY created_at DESC`
+    );
     return NextResponse.json(result.rows);
   } catch (error) {
-    console.error('Admin List Error:', error);
-    return NextResponse.json({ error: 'Failed to fetch admin posts' }, { status: 500 });
+    console.error('Admin list error:', error);
+    return NextResponse.json({ error: 'Failed to fetch posts' }, { status: 500 });
   }
 }
