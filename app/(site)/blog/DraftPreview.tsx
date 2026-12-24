@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import DOMPurify from "isomorphic-dompurify";
 import api from "@/lib/api";
 
 type Draft = { id: number; title: string; content: string; category: string | null; status: string };
@@ -11,11 +10,15 @@ type Draft = { id: number; title: string; content: string; category: string | nu
 export default function DraftPreview({ slug }: { slug: string }) {
   const [state, setState] = useState<"loading" | "missing" | "ready">("loading");
   const [post, setPost] = useState<Draft | null>(null);
+  const [html, setHtml] = useState("");
 
   useEffect(() => {
     api
       .get(`/api/posts/slug?slug=${encodeURIComponent(slug)}`)
-      .then((res) => {
+      .then(async (res) => {
+        // Browser-only sanitizer, loaded here so the server never needs it.
+        const { default: DOMPurify } = await import("dompurify");
+        setHtml(DOMPurify.sanitize(res.data.content || "", { ADD_ATTR: ["style", "float", "class"] }));
         setPost(res.data);
         setState("ready");
       })
@@ -33,7 +36,6 @@ export default function DraftPreview({ slug }: { slug: string }) {
     );
   }
 
-  const html = DOMPurify.sanitize(post.content || "", { ADD_ATTR: ["style", "float", "class"] });
   return (
     <article className="px-5 sm:px-8 pt-12">
       <div className="max-w-[42rem] mx-auto mb-10 p-4 border border-warn/40 bg-card text-warn flex justify-between items-center gap-4">
