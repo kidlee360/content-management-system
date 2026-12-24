@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ContentCMS
 
-## Getting Started
+A small magazine-style publishing system: a public front page and story pages for readers,
+and a signed-in admin area for writing, editing and publishing stories, with a newsletter
+that emails subscribers when a story is first published.
 
-First, run the development server:
+Built with Next.js (App Router), Supabase (Postgres, Auth, Storage), Tiptap and Resend,
+and deployed on Vercel.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Pages
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Address | Who | What |
+| --- | --- | --- |
+| `/` | everyone | Front page: lead story, more stories, search, newsletter signup |
+| `/category/<name>` | everyone | Every story in one section |
+| `/blog/<slug>` | everyone | A story (admins can also preview drafts here) |
+| `/unsubscribe?token=…` | subscribers | The link at the foot of every newsletter |
+| `/login` | admins | Sign in |
+| `/admin/dashboard` | admins | All stories, drafts and published, with views and likes |
+| `/admin/posts/new`, `/admin/posts/<id>` | admins | The editor |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Running it locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Install packages: `pnpm install`
+2. Copy `.env.example` to `.env.local` and fill it in (see below).
+3. Start: `pnpm dev`, then open http://localhost:3000
+4. Before pushing: `pnpm lint` and `pnpm build`
 
-## Learn More
+## Settings (`.env.local` locally, Environment Variables in Vercel)
 
-To learn more about Next.js, take a look at the following resources:
+| Name | What it is |
+| --- | --- |
+| `DATABASE_URL` | Supabase Postgres connection string (server only) |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project address and public key |
+| `NEXT_PUBLIC_SITE_URL` | The site's public address, used in share previews and newsletter links |
+| `NEXT_PUBLIC_SITE_NAME` | Optional. The publication's name (defaults to ContentCMS) |
+| `RESEND_API_KEY` | Resend key for the newsletter |
+| `NEWSLETTER_FROM` | Sender, on a domain verified in Resend, e.g. `Blog <news@example.com>` |
+| `ADMIN_NOTIFY_EMAIL` | Optional. Where "new subscriber" notices go |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Admins
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+An admin is a Supabase Auth user listed in the `admin_users` table. To add one:
+create the user in Supabase (Authentication → Users → Add user), then run
+`insert into admin_users (user_id) values ('<the user id>');` in the SQL editor.
+Keep "Allow new users to sign up" off in Supabase Auth.
 
-## Deploy on Vercel
+## Database
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Migrations live in `supabase/migrations`. Tests for them run against a local Postgres:
+`supabase/tests/baseline.sql` builds a copy of the starting schema, then run the migrations and
+`supabase/tests/step1_test.sql`. Each phase-1 step has a rollout note in `docs/`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Design
+
+Colours and fonts are defined once in `app/globals.css` (`@theme`): brown inks on a warm,
+brownish-white paper, Bodoni Moda for headlines and Newsreader for reading text.
+See `docs/step-3-rollout.md`.

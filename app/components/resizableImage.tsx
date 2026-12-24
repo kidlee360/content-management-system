@@ -1,13 +1,9 @@
 import Image from '@tiptap/extension-image';
-import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react';
+import { ReactNodeViewRenderer, NodeViewWrapper, type NodeViewProps } from '@tiptap/react';
 import React from 'react';
 import { LuTrash2 } from 'react-icons/lu';
 
-const ImageComponent = ({ node, updateAttributes, deleteNode, selected }: any) => {
-  const handleResize = (direction: number) => {
-    const currentWidth = parseInt(node.attrs.width) || 300;
-    updateAttributes({ width: `${currentWidth + direction}px` });
-  };
+const ImageComponent = ({ node, updateAttributes, deleteNode, selected }: NodeViewProps) => {
 
   const isCenter = node.attrs.float === 'center';
   const wrapperClass = `relative group transition-all ${
@@ -21,6 +17,7 @@ const ImageComponent = ({ node, updateAttributes, deleteNode, selected }: any) =
       <div className="relative">
         <img
           src={node.attrs.src}
+          alt={node.attrs.alt || ""}
           style={{ 
           width: node.attrs.width, 
           height: 'auto',

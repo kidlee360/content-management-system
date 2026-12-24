@@ -30,7 +30,7 @@ export async function uploadImagesInHtml(content: string, slug = 'post', onProgr
       const filename = `${(slug || 'post').slice(0, 60)}-${Date.now()}-${i}.${ext.replace(/[^a-z0-9]/gi, '')}`;
 
       // Upload to the `images` bucket. Ensure this bucket exists in your Supabase project.
-      const { data: uploadData, error: uploadError } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('post-images')
         .upload(filename, blob, { contentType: mime });
 

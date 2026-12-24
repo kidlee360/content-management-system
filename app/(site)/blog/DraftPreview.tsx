@@ -39,7 +39,7 @@ export default function DraftPreview({ slug }: { slug: string }) {
   return (
     <article className="px-5 sm:px-8 pt-12">
       <div className="max-w-[42rem] mx-auto mb-10 p-4 border border-warn/40 bg-card text-warn flex justify-between items-center gap-4">
-        <span>Preview of a draft. Readers can't see this yet.</span>
+        <span>Preview of a draft. Readers can&apos;t see this yet.</span>
         <Link href={`/admin/posts/${post.id}`} className="underline font-semibold">Edit this draft</Link>
       </div>
       <header className="max-w-3xl mx-auto text-center mb-12">

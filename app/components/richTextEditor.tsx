@@ -3,9 +3,8 @@ import React from 'react';
 import { useEditor, EditorContent, } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import StarterKit from '@tiptap/starter-kit';
-import Image from '@tiptap/extension-image';
 import TextAlign from '@tiptap/extension-text-align';
-import { LuImagePlus, LuBold, LuItalic, LuHeading1, LuHeading2, LuCode, LuLink, LuTrash2, LuAlignLeft, LuAlignCenter, LuAlignRight, LuPanelLeft, LuPanelRight, LuSquare, LuQuote, LuList, LuListOrdered } from 'react-icons/lu';
+import { LuImagePlus, LuBold, LuItalic, LuHeading1, LuHeading2, LuCode, LuLink, LuAlignLeft, LuAlignCenter, LuAlignRight, LuPanelLeft, LuPanelRight, LuSquare, LuQuote, LuList, LuListOrdered } from 'react-icons/lu';
 import { ResizableImage } from './resizableImage'; // adjust path
 
 interface TiptapEditorProps {
@@ -43,7 +42,7 @@ const handleImageUpload = () => {
       reader.onload = (event) => {
         const url = event.target?.result as string;
         // default float is 'none' when inserting new images
-        editor.chain().focus().setImage({ src: url, width: '300px', float: 'none' } as any).run();
+        editor.chain().focus().insertContent({ type: 'image', attrs: { src: url, width: '300px', float: 'none' } }).run();
       };
       reader.readAsDataURL(file);
     }

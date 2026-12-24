@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
+import { errorMessage } from "@/lib/errors";
 
 export default function NewsletterSignup() {
   const [email, setEmail] = useState("");
@@ -17,9 +18,9 @@ export default function NewsletterSignup() {
       setMessage(res.status === 201 ? "You're subscribed. New stories will come to your inbox." : res.data?.message || "You're already subscribed.");
       setStatus("done");
       setEmail("");
-    } catch (err: any) {
+    } catch (err) {
       setStatus("idle");
-      toast.error(err?.response?.data?.error || "Something went wrong. Please try again.");
+      toast.error(errorMessage(err, "Something went wrong. Please try again."));
     }
   };
 
